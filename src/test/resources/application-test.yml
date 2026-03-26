@@ -1,0 +1,28 @@
+spring:
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  sql:
+    init:
+      mode: always
+      schema-locations:
+        - classpath:org/springframework/batch/core/schema-postgresql.sql
+        - classpath:schema.sql
+
+application:
+  batch:
+    scheduler:
+      enabled: false
+    directories:
+      input: ./target/test-runtime/input
+      work: ./target/test-runtime/work
+      archive: ./target/test-runtime/archive
+      error: ./target/test-runtime/error
+      report: ./target/test-runtime/report
+      temp: ./target/test-runtime/tmp
+      log: ./target/test-runtime/logs

@@ -1,0 +1,4 @@
+record_id,customer_code,name,amount,status,updated_at
+r1,C001,Alice Example,100.00,ACTIVE,2026-03-26T10:15:30
+r2,C002,Bob Example,250.50,HOLD,2026-03-26T11:00:00
+r3,C003,Carol Example,999.99,CLOSED,2026-03-26T12:30:45

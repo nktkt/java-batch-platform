@@ -1,0 +1,149 @@
+spring:
+  application:
+    name: batch-platform
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 500
+        order_inserts: true
+        order_updates: true
+  sql:
+    init:
+      mode: always
+      continue-on-error: false
+      schema-locations:
+        - classpath:org/springframework/batch/core/schema-postgresql.sql
+        - classpath:schema.sql
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/batch_platform}
+    username: ${DB_USERNAME:batch_user}
+    password: ${DB_PASSWORD:batch_password}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+      connection-timeout: 30000
+      validation-timeout: 5000
+      leak-detection-threshold: 0
+
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    root: INFO
+    com.example.batch: INFO
+    org.springframework.batch: INFO
+    org.hibernate.SQL: WARN
+
+application:
+  batch:
+    scheduler:
+      enabled: false
+      cron: ${BATCH_CRON:0 0 2 * * *}
+    admin:
+      enabled: true
+      command: ${BATCH_COMMAND:NONE}
+      job-name: ${BATCH_JOB_NAME:}
+      actor-id: ${BATCH_ACTOR_ID:system}
+      business-date: ${BATCH_BUSINESS_DATE:}
+      target-file: ${BATCH_TARGET_FILE:}
+      execution-id: ${BATCH_EXECUTION_ID:0}
+    directories:
+      input: ${BATCH_INPUT_DIR:./runtime/input}
+      work: ${BATCH_WORK_DIR:./runtime/work}
+      archive: ${BATCH_ARCHIVE_DIR:./runtime/archive}
+      error: ${BATCH_ERROR_DIR:./runtime/error}
+      report: ${BATCH_REPORT_DIR:./runtime/report}
+      temp: ${BATCH_TEMP_DIR:./runtime/tmp}
+      log: ${BATCH_LOG_DIR:./runtime/logs}
+    csv:
+      file-pattern: ${BATCH_FILE_PATTERN:^CUST_UPDATE_\\d{14}\\.csv$}
+      expected-header:
+        - record_id
+        - customer_code
+        - name
+        - amount
+        - status
+        - updated_at
+      charset: ${BATCH_FILE_CHARSET:UTF-8}
+      max-record-count: ${BATCH_FILE_MAX_COUNT:500000}
+    processing:
+      chunk-size: ${BATCH_CHUNK_SIZE:500}
+      skip-limit: ${BATCH_SKIP_LIMIT:50}
+      retry-limit: ${BATCH_RETRY_LIMIT:3}
+      commit-interval: ${BATCH_COMMIT_INTERVAL:500}
+      lock-timeout-seconds: ${BATCH_LOCK_TIMEOUT_SECONDS:900}
+      skip-threshold-rate: ${BATCH_SKIP_THRESHOLD_RATE:0.05}
+      maintenance-mode: ${BATCH_MAINTENANCE_MODE:false}
+    report:
+      csv-prefix: DAILY_BATCH_REPORT
+      excel-prefix: DAILY_BATCH_REPORT
+    security:
+      masking-enabled: ${BATCH_MASKING_ENABLED:true}
+      path-traversal-check-enabled: true
+    defaults:
+      business-date: ${DEFAULT_BUSINESS_DATE:}
+      actor-id: ${DEFAULT_ACTOR_ID:system}
+      system-user: system
+    mail:
+      enabled: false
+      host: ${MAIL_HOST:localhost}
+      port: ${MAIL_PORT:25}
+      username: ${MAIL_USERNAME:}
+      password: ${MAIL_PASSWORD:}
+      from: ${MAIL_FROM:no-reply@example.com}
+      report-recipients: ${MAIL_REPORT_RECIPIENTS:}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+application:
+  batch:
+    scheduler:
+      enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+application:
+  batch:
+    scheduler:
+      enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: stg
+application:
+  batch:
+    scheduler:
+      enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  sql:
+    init:
+      mode: never
+application:
+  batch:
+    scheduler:
+      enabled: true
+    processing:
+      maintenance-mode: false
